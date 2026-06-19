@@ -1,0 +1,56 @@
+﻿@page "/modificar-producto"
+
+@inject ProductoService servicio
+
+<h3>Modificar Producto</h3>
+
+<div class="mb-3">
+    <label>ID Producto</label>
+    <input class="form-control" @bind="idProducto" />
+</div>
+
+<div class="mb-3">
+    <label>Nombre</label>
+    <input class="form-control" @bind="producto.title" />
+</div>
+
+<div class="mb-3">
+    <label>Precio</label>
+    <input class="form-control" @bind="producto.price" />
+</div>
+
+<div class="mb-3">
+    <label>Categoría</label>
+    <input class="form-control" @bind="producto.category" />
+</div>
+
+<button class="btn btn-warning"
+        @onclick="Modificar">
+    Modificar
+</button>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <div class="alert alert-success">
+        @mensaje
+    </div>
+}
+
+@code {
+
+    Producto producto = new Producto();
+
+    int idProducto;
+
+    string mensaje = "";
+
+    private async Task Modificar()
+    {
+        bool modificado = await servicio.ModificarProducto(idProducto, producto);
+
+        if (modificado)
+        {
+            mensaje = "Producto modificado correctamente.";
+        }
+    }
+}

@@ -1,0 +1,99 @@
+﻿@page "/productos"
+
+@inject ProductoService servicio
+
+<h3>Listado de Productos</h3>
+
+<div class="mb-3">
+    <a class="btn btn-success mb-2" href="agregar-producto">
+        Agregar Producto
+    </a>
+
+    <a class="btn btn-warning mb-2" href="modificar-producto">
+        Modificar Producto
+    </a>
+</div>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <div class="alert alert-success">
+        @mensaje
+    </div>
+}
+
+@if (productos == null)
+{
+    <p>Cargando productos...</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var item in productos)
+        {
+            <div class="col-12 mb-3">
+                <div class="card p-3">
+
+                    <div class="d-flex flex-column flex-md-row">
+
+                        <div class="text-center me-md-3 mb-3 mb-md-0">
+                            <img src="@item.image"
+                                 style="width:100px; height:100px; object-fit:contain;" />
+                        </div>
+
+                        <div class="flex-fill">
+                            <h5>@item.title</h5>
+
+                            <p>
+                                <strong>Precio:</strong> $@item.price
+                            </p>
+
+                            <p>
+                                <strong>Categoría:</strong> @item.category
+                            </p>
+
+                            <button class="btn btn-danger"
+                                    @onclick="() => Eliminar(item.id)">
+                                Eliminar
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+
+    List<Producto>? productos;
+
+    string mensaje = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        productos = await servicio.ObtenerProductos();
+    }
+
+    private async Task Eliminar(int id)
+    {
+        bool eliminado = await servicio.EliminarProducto(id);
+
+        if (eliminado)
+        {
+            Producto? productoEliminar = productos?.FirstOrDefault(p => p.id == id);
+
+            if (productoEliminar != null)
+            {
+                productos?.Remove(productoEliminar);
+            }
+
+            mensaje = "Producto eliminado correctamente.";
+        }
+        else
+        {
+            mensaje = "No se pudo eliminar el producto.";
+        }
+    }
+}

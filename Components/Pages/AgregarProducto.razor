@@ -1,0 +1,46 @@
+﻿@page "/agregar-producto"
+
+@inject ProductoService servicio
+
+<h3>Agregar Producto</h3>
+
+<div class="mb-3">
+    <label>Nombre</label>
+    <input class="form-control" @bind="producto.title" />
+</div>
+
+<div class="mb-3">
+    <label>Precio</label>
+    <input class="form-control" @bind="producto.price" />
+</div>
+
+<div class="mb-3">
+    <label>Categoría</label>
+    <input class="form-control" @bind="producto.category" />
+</div>
+
+<button class="btn btn-success" @onclick="GuardarProducto">
+    Guardar
+</button>
+
+@if (mensaje != "")
+{
+    <p>@mensaje</p>
+}
+
+@code {
+
+    Producto producto = new Producto();
+
+    string mensaje = "";
+
+    private async Task GuardarProducto()
+    {
+        var resultado = await servicio.CrearProducto(producto);
+
+        if (resultado != null)
+        {
+            mensaje = "Producto agregado correctamente";
+        }
+    }
+}
